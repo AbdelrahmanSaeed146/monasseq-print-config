@@ -9,3 +9,5 @@ ENV CHROMIUM_DISABLE_ROUTES=true PDFENGINES_DISABLE_ROUTES=true WEBHOOK_DISABLE=
 ENV OMP_THREAD_LIMIT=1 OPENBLAS_NUM_THREADS=1 SAL_NUM_THREADS=1 TBB_NUM_THREADS=1
 # Limit per-thread stacks. Track only aggregate memory and process sizes at startup.
 CMD ["/bin/sh","-c","ulimit -s 2048; (for i in $(seq 1 16); do cat /sys/fs/cgroup/memory.current 2>/dev/null; ps -eo comm,rss,nlwp --sort=-rss | head -5; sleep 1; done) & exec gotenberg"]
+RUN printf '%s\n' '#!/bin/sh' 'ulimit -d 300000' 'exec /usr/lib/libreoffice/program/soffice.bin "$@"' > /tmp/run-writer && chmod 755 /tmp/run-writer
+ENV LIBREOFFICE_BIN_PATH=/tmp/run-writer PORT=3000
